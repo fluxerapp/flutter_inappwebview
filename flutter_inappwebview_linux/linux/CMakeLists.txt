@@ -165,7 +165,11 @@ FetchContent_Declare(
 set(JSON_BuildTests OFF CACHE INTERNAL "")
 FetchContent_MakeAvailable(nlohmann_json)
 # Suppress deprecated literal operator warnings from nlohmann_json
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-deprecated-literal-operator")
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag(-Wno-deprecated-literal-operator HAS_WNO_DEPRECATED_LITERAL_OPERATOR)
+if(HAS_WNO_DEPRECATED_LITERAL_OPERATOR)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-deprecated-literal-operator")
+endif()
 message(STATUS "flutter_inappwebview_linux: nlohmann/json ${NLOHMANN_JSON_VERSION} configured")
 
 # Plugin source files
