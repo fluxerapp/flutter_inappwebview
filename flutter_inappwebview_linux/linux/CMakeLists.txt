@@ -156,10 +156,15 @@ endif()
 
 # === nlohmann/json dependency for JSON parsing ===
 include(FetchContent)
+# DOWNLOAD_EXTRACT_TIMESTAMP is unknown to CMake older than 3.24.
+set(FETCHCONTENT_EXTRACT_TIMESTAMP_ARG "")
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+  set(FETCHCONTENT_EXTRACT_TIMESTAMP_ARG DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+endif()
 FetchContent_Declare(
   nlohmann_json
   URL https://github.com/nlohmann/json/releases/download/v${NLOHMANN_JSON_VERSION}/json.tar.xz
-  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+  ${FETCHCONTENT_EXTRACT_TIMESTAMP_ARG}
 )
 # Don't build tests/examples
 set(JSON_BuildTests OFF CACHE INTERNAL "")
@@ -393,7 +398,7 @@ include(FetchContent)
 FetchContent_Declare(
   googletest
   URL https://github.com/google/googletest/archive/release-1.11.0.zip
-  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+  ${FETCHCONTENT_EXTRACT_TIMESTAMP_ARG}
 )
 # Prevent overriding the parent project's compiler/linker settings
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
