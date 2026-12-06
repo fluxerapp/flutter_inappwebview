@@ -424,11 +424,7 @@ export PKG_CONFIG_PATH=$WPE_PREFIX/lib/pkgconfig:$WPE_PREFIX/lib/$(uname -m)-lin
 
 ## Building the Flutter Plugin
 
-The plugin automatically detects WPE libraries via pkg-config. When WPE is found, it:
-
-1. **Compiles with the WPE backend**
-2. **Bundles WPE libraries** into the Flutter app's `lib/` directory
-3. **Creates necessary symlinks** so the app runs without `LD_LIBRARY_PATH`
+The plugin detects WPE through pkg-config and compiles with the WPE backend. At run time the app loads `libWPEWebKit-2.0.so.1` through the dynamic loader: from the system, or from a copy the app ships under that soname in `lib/`.
 
 ### Build Your App
 
@@ -445,8 +441,6 @@ During build, you should see messages indicating which backend is being used:
 -- flutter_inappwebview_linux: Found wpe-webkit-2.0 (2.50.4)
 -- flutter_inappwebview_linux: Found wpe-platform-2.0 (WPEPlatform API - DEFAULT)
 -- flutter_inappwebview_linux: Found wpe-platform-headless-2.0
--- flutter_inappwebview_linux: Will bundle /usr/local/lib/libWPEWebKit-2.0.so.1.6.9
--- flutter_inappwebview_linux: Will bundle /usr/local/lib/libwpe-1.0.so.1.10.0
 ```
 
 **With WPEBackend-FDO (legacy fallback):**
@@ -454,14 +448,9 @@ During build, you should see messages indicating which backend is being used:
 -- flutter_inappwebview_linux: Using WPE WebKit backend
 -- flutter_inappwebview_linux: Found wpe-webkit-2.0 (2.50.4)
 -- flutter_inappwebview_linux: Found wpebackend-fdo-1.0 (Legacy FDO API)
--- flutter_inappwebview_linux: Will bundle /usr/local/lib/libWPEWebKit-2.0.so.1.6.9
--- flutter_inappwebview_linux: Will bundle /usr/local/lib/libwpe-1.0.so.1.10.0
--- flutter_inappwebview_linux: Will bundle /usr/local/lib/.../libWPEBackend-fdo-1.0.so.1.11.0
 ```
 
 ### Run Your App
-
-The built app includes all WPE libraries bundled in the `lib/` directory and can be run directly:
 
 ```bash
 # x64 architecture
@@ -469,22 +458,10 @@ The built app includes all WPE libraries bundled in the `lib/` directory and can
 
 # ARM64 architecture
 ./build/linux/arm64/release/bundle/your_app
+
+# WPE installed outside the default library path
+LD_LIBRARY_PATH=$WPE_PREFIX/lib ./build/linux/x64/release/bundle/your_app
 ```
-
-### What Gets Bundled
-
-The following files are automatically copied to your app's `lib/` directory:
-
-**Always bundled:**
-- `libWPEWebKit-2.0.so.*` - WPE WebKit library (~160MB)
-- `libwpe-1.0.so.*` - libwpe library
-
-**With WPEPlatform (default):**
-- WPEPlatform is built into `libWPEWebKit-2.0.so`, so no additional libraries are needed.
-
-**With WPEBackend-FDO (legacy):**
-- `libWPEBackend-fdo-1.0.so.*` - FDO backend library
-- `libWPEBackend-default.so` - Symlink to FDO backend
 
 ## Architecture
 
